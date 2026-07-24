@@ -125,6 +125,13 @@ ChatGPT Plus subscription**, not to a monthly token pool. The app rounds that
 display, so treat them as planning ranges rather than precise billing
 measurements.
 
+> **Important:** every percentage in this section is a very rough estimate.
+> The Codex UI rounds the remaining weekly allowance, OpenAI does not publish a
+> fixed token budget or per-model multiplier for the $20 plan, and actual usage
+> varies with transcript density, visual complexity, retries, the current
+> context, and other concurrent Codex work. Do not treat this table as a cost
+> guarantee or an exact measurement.
+
 | Model / reasoning | Measured long-video run | Planning estimate: 10 videos of ~20 min in one batch | Planning estimate: 10 separate agent tasks |
 | --- | ---: | ---: | ---: |
 | GPT-5.6 Luna / Medium | 2:27:45 video: about 1 percentage point or less | ~0.4–1.0% | ~1.6–4.0% |
