@@ -47,6 +47,8 @@ def load_config(path: Path) -> dict[str, Any]:
     config.setdefault("notes_subdir", "Memory/Youtube")
     config.setdefault("browser", "chrome")
     config.setdefault("subtitle_languages", "ru,en")
+    config.setdefault("taxonomy_path", str(ROOT / "taxonomy.json"))
+    config.setdefault("organizer_path", str(ROOT / "organize_note.py"))
     config.setdefault("claim_ttl_hours", 6)
     config.setdefault("retry_delay_hours", 1)
     return config
@@ -318,4 +320,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

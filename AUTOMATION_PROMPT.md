@@ -15,7 +15,8 @@ python3 "{{REPO_DIR}}/playlist_watch.py" \
    - use subtitles from `yt-dlp`;
    - inspect frames extracted at scene changes;
    - never use Whisper;
-   - save the final Markdown note in `{{NOTES_DIR}}`;
+   - classify by broad topic using the skill's taxonomy workflow;
+   - save the final Markdown note under `{{NOTES_DIR}}`;
    - process every item in the returned array.
 4. Only after verifying that the Markdown note exists, run:
 
@@ -37,4 +38,3 @@ python3 "{{REPO_DIR}}/playlist_watch.py" \
 
 Continue with the next item after an error. Never mark an item done when its note
 does not exist. Do not create duplicate notes.
-

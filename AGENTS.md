@@ -9,3 +9,4 @@ When working in this repository:
 5. Call `done` only after verifying the Markdown note exists.
 6. Call `fail` for every claimed item that cannot be completed.
 7. Preserve idempotency and process all returned queue items sequentially.
+8. Classify notes by broad subject; keep products and libraries in YAML metadata.

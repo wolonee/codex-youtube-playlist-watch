@@ -1,0 +1,22 @@
+{
+  "categories": [
+    "AI and Agents",
+    "Frontend",
+    "Backend",
+    "Software Engineering",
+    "Software Architecture",
+    "DevOps",
+    "Data and Databases",
+    "Security",
+    "Design",
+    "Productivity and Knowledge",
+    "Business",
+    "Other"
+  ],
+  "inbox": "_Inbox",
+  "incoming": "_Incoming",
+  "index": "_Index.md",
+  "promotion_threshold": 2,
+  "minimum_confidence": 0.75,
+  "maximum_category_words": 3
+}

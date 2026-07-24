@@ -1,9 +1,10 @@
 config.json
 state.json
 state.json.tmp
+taxonomy_state.json
+taxonomy_state.json.tmp
 __pycache__/
 *.pyc
 .DS_Store
 .idea/
 .vscode/
-

@@ -5,6 +5,8 @@ Turn a public YouTube playlist into an automatic Obsidian video-inbox.
 A lightweight Python queue detects new playlist entries. A scheduled Codex
 agent runs the included `watch` skill only when work is available, analyzes
 subtitles plus scene-change frames, and saves a timestamped Markdown summary.
+Notes are organized into broad topic folders, while specific technologies stay
+in YAML metadata. Unknown topics are promoted from `_Inbox` after two matches.
 
 ## Architecture
 
@@ -56,6 +58,8 @@ Edit `config.json`:
   "obsidian_vault": "/Users/you/Documents/Obsidian Vault",
   "notes_subdir": "Memory/Youtube",
   "watch_skill_path": "/absolute/repo/path/skills/watch/SKILL.md",
+  "taxonomy_path": "/absolute/repo/path/taxonomy.json",
+  "organizer_path": "/absolute/repo/path/organize_note.py",
   "browser": "chrome",
   "subtitle_languages": "ru,en",
   "claim_ttl_hours": 6,
@@ -116,6 +120,28 @@ python3 playlist_watch.py fail VIDEO_ID "error message"
 python3 playlist_watch.py status
 ```
 
+## Topic organization
+
+Edit `taxonomy.json` to choose broad, durable categories. Avoid folders named
+after vendors, models, or libraries. The organizer:
+
+- prefers existing categories;
+- sends uncertain or novel topics to `_Inbox`;
+- creates a new category after two confident matches;
+- limits generated category names to three words;
+- rebuilds `_Index.md` after every placement.
+
+Manual placement:
+
+```bash
+python3 organize_note.py \
+  --root "/path/to/Obsidian Vault/Memory/Youtube" \
+  --taxonomy taxonomy.json \
+  place "/path/to/_Incoming/note.md" \
+  --category "Frontend" \
+  --confidence 0.92
+```
+
 Behavior:
 
 - claims expire after `claim_ttl_hours`;
@@ -148,4 +174,3 @@ python3 playlist_watch.py --state /tmp/playlist-watch-test.json scan
 ## License
 
 MIT
-

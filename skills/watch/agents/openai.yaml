@@ -1,0 +1,4 @@
+interface:
+  display_name: "Watch Videos"
+  short_description: "Analyze videos and organize Obsidian notes"
+  default_prompt: "Use $watch to analyze this video and organize the note by topic."

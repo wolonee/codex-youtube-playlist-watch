@@ -22,6 +22,7 @@ Read `config.json` in the playlist-watcher repository. Use:
 - `obsidian_vault` plus `notes_subdir` as the destination;
 - `browser` for `--cookies-from-browser`;
 - `subtitle_languages` for `--sub-langs`.
+- `taxonomy_path` and `organizer_path` for thematic placement.
 
 ## Workflow
 
@@ -62,18 +63,43 @@ about 150 informative frames.
 
 6. Read the transcript and inspect the frames. Connect speech to visible slides,
    code, demos, graphics, and UI.
-7. Save a Markdown note containing:
+7. Inspect `taxonomy.json` and existing topic folders. Choose the broad,
+   durable subject of the video, not a product, model, library, or narrow
+   technique. Prefer an existing category. Use at most three words for a new
+   category. Put concrete technologies in YAML metadata:
+
+```yaml
+---
+topic: Frontend
+subtopics: [Web design, AI-assisted development]
+tools: [Claude Code, Impeccable]
+source: YouTube
+video_id: VIDEO_ID
+---
+```
+
+8. Save the draft in `<notes root>/_Incoming` with:
    - source URL, creator, and duration;
    - TL;DR;
    - key concepts with timestamps;
    - information visible on screen but absent from speech;
    - notable moments and short quotations with timestamps;
    - `[[wikilinks]]` to related notes when available.
-8. Verify the note exists before reporting success.
+9. Run the configured organizer:
+
+```bash
+python3 "<organizer_path>" --root "<notes root>" \
+  --taxonomy "<taxonomy_path>" place "/path/to/draft.md" \
+  --category "<broad category>" --confidence 0.00
+```
+
+Use the returned `note_path` as the final path. Unknown categories go to
+`_Inbox`; after two confident notes with the same broad topic, the organizer
+creates that category and moves both notes. It also rebuilds `_Index.md`.
+10. Verify the final note exists before reporting success.
 
 ## HTTP 429 recovery
 
 Use browser cookies and request delays as shown above. Do not repeat the same
 request in a tight loop. If subtitles remain unavailable, stop with an error and
 suggest retrying later. Never use Whisper as a fallback.
-
