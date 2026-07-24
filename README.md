@@ -112,6 +112,76 @@ The automation starts the agent on every scheduled run. Empty runs finish after
 the queue returns `[]`. If zero-token idle polling is required, use an operating
 system scheduler for detection and invoke Codex only after a new ID is found.
 
+## Agent setup roadmap
+
+This is the operational roadmap for a Codex agent setting up this repository
+for a new user. Follow the steps in order. Do not mark a video as complete or
+declare the setup finished until the verification step succeeds.
+
+1. **Inspect the environment.** Clone the repository, run `./install.sh`, and
+   verify that `python3`, `yt-dlp`, and `ffmpeg` are available. Read
+   `skills/watch/SKILL.md`, `taxonomy.json`, and this README before changing
+   any user files.
+2. **Create local configuration.** Copy or create the Git-ignored
+   `config.json`. Set the public playlist URL, absolute Obsidian-vault path,
+   notes subdirectory, and absolute paths to the bundled watch skill, taxonomy,
+   and organizer. Choose the browser profile and subtitle languages available
+   on that machine. Never commit cookies, `config.json`, or `state.json`.
+3. **Confirm the note structure.** Create the configured notes directory if it
+   does not exist. Review `taxonomy.json` with the user’s existing vault in
+   mind: categories must be broad and durable (for example, `Frontend`, not a
+   framework or vendor). Preserve existing folders; the organizer will use
+   `_Inbox` when it cannot confidently classify a note.
+4. **Choose the initial queue policy.** The safe default is
+   `python3 playlist_watch.py bootstrap`: it records current playlist entries
+   as already seen, so only future additions are processed. Skip this command
+   only when the user explicitly wants the current backlog summarized. Then run
+   `python3 playlist_watch.py scan --claim`; after bootstrap it must return
+   `[]`.
+5. **Create the recurring Codex automation.** Run
+   `python3 playlist_watch.py agent-prompt` and use its generated prompt
+   without removing its queue-completion rules. Configure a local automation
+   every 12 hours, notifications for failed runs only, and medium reasoning.
+   Use `gpt-5.6-luna` as the normal default or `gpt-5.6-terra` when extra
+   reasoning quality is needed. Process every claimed item in one task; do not
+   create a separate agent task per video.
+6. **Run the processing protocol on each scheduled execution.** First execute
+   `python3 playlist_watch.py scan --claim`. Exit successfully when it returns
+   `[]`. Otherwise, read the bundled watch skill once and handle all claimed
+   videos sequentially: obtain YouTube subtitles with `yt-dlp`, inspect
+   scene-change frames, write a Markdown summary, and place it through
+   `organize_note.py`. Whisper is not a fallback: if accessible subtitles are
+   unavailable, call `fail` with the error and leave the video for retry.
+7. **Complete the queue only after a real note exists.** Check the final
+   absolute note path and its YAML metadata, then run
+   `python3 playlist_watch.py done VIDEO_ID "/absolute/path/to/note.md"`.
+   Confirm that the topic index was rebuilt. On any download, analysis,
+   organization, or write failure, run
+   `python3 playlist_watch.py fail VIDEO_ID "error message"` instead. Never
+   call `done` for a partial, duplicate, or missing note.
+8. **Verify the end-to-end setup.** Run the test suite, then add one safe test
+   video to the playlist (or deliberately process an approved backlog item).
+   Verify that exactly one note appears under the configured Obsidian path,
+   that it is in an appropriate broad category or `_Inbox`, and that
+   `python3 playlist_watch.py status` shows no unexpected pending claim. Remove
+   only the test video/note that the user explicitly authorizes removing.
+9. **Operate and recover safely.** Use `status` to inspect the queue. Failed
+   items retry after `retry_delay_hours`; stale claims expire after
+   `claim_ttl_hours`. When changing to another playlist, use a separate state
+   file so entries from the old playlist cannot suppress new work. Treat
+   YouTube 429 responses as temporary: wait, use the configured browser
+   cookies when permitted, and retry later—never bypass access controls.
+
+### Agent acceptance checklist
+
+- `python3 -m unittest discover -s tests -v` passes.
+- `python3 -m py_compile playlist_watch.py` passes.
+- `config.json` and `state.json` are local and untracked.
+- The automation prompt points to the user’s absolute local paths.
+- A newly added playlist item produces one organized Obsidian note and is then
+  marked `done`; a subtitle failure is marked `fail`, never summarized with
+  Whisper.
+
 ## Weekly usage planning
 
 Use the least capable model that maintains the quality you need. For this
