@@ -10,3 +10,5 @@ When working in this repository:
 6. Call `fail` for every claimed item that cannot be completed.
 7. Preserve idempotency and process all returned queue items sequentially.
 8. Classify notes by broad subject; keep products and libraries in YAML metadata.
+9. After relevant checks pass, publish the agent's changes, mark its PR ready,
+   and merge it into `main` without requesting a separate approval.
