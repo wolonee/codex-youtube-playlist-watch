@@ -1,0 +1,11 @@
+{
+  "playlist_url": "https://www.youtube.com/playlist?list=YOUR_PLAYLIST_ID",
+  "obsidian_vault": "/absolute/path/to/Obsidian Vault",
+  "notes_subdir": "Memory/Youtube",
+  "watch_skill_path": "/absolute/path/to/.codex/skills/watch/SKILL.md",
+  "browser": "chrome",
+  "subtitle_languages": "ru,en",
+  "claim_ttl_hours": 6,
+  "retry_delay_hours": 1
+}
+
