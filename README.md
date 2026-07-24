@@ -120,21 +120,25 @@ repeatable workflow, `gpt-5.6-luna` with medium reasoning is a good default;
 more reasoning. Do not use Fast mode for scheduled processing.
 
 The following estimates come from local, real runs of this workflow. They refer
-to the **displayed rolling seven-day Codex limit**, not to a monthly token pool.
-The app rounds that display, so treat them as planning ranges rather than precise
-billing measurements.
+to the **displayed rolling seven-day Codex usage limit included with a $20
+ChatGPT Plus subscription**, not to a monthly token pool. The app rounds that
+display, so treat them as planning ranges rather than precise billing
+measurements.
 
 | Model / reasoning | Measured long-video run | Planning estimate: 10 videos of ~20 min in one batch | Planning estimate: 10 separate agent tasks |
 | --- | ---: | ---: | ---: |
-| GPT-5.6 Luna / Medium | 2:27:45 video: about 1 percentage point or less | ~0.4–1.0% | ~1.0–2.2% |
-| GPT-5.6 Terra / Medium | 2:14:10 video: about 1 percentage point | ~0.5–1.2% | ~1.2–2.8% |
+| GPT-5.6 Luna / Medium | 2:27:45 video: about 1 percentage point or less | ~0.4–1.0% | ~1.6–4.0% |
+| GPT-5.6 Terra / Medium | 2:14:10 video: about 1 percentage point | ~0.5–1.2% | ~2.0–4.8% |
 
 These estimates include subtitle analysis, scene frames, note creation, thematic
 placement, and index rebuilding. A task has a fixed startup cost (system
 context, skill instructions, environment checks, and note finalization), so a
 single task that processes several newly found videos is usually more efficient
-than one task per video. The supplied automation intentionally claims all new
-playlist entries and processes them as one batch.
+than one task per video. The separate-task column deliberately uses a
+**four-times batch-cost planning assumption**; it is a conservative working
+hypothesis, not a directly measured model-specific multiplier. The supplied
+automation intentionally claims all new playlist entries and processes them as
+one batch.
 
 To obtain a more accurate number for your account, record `/usage` before and
 after several comparable runs. Avoid other Codex work during the measurement.
