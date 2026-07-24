@@ -14,11 +14,12 @@ in YAML metadata. Unknown topics are promoted from `_Inbox` after two matches.
 Codex automation
     -> playlist_watch.py scan --claim
     -> JSON list of unseen videos
-    -> Codex reads skills/watch/SKILL.md
-    -> yt-dlp subtitles + video
-    -> ffmpeg scene-change frames
-    -> Markdown note in Obsidian
-    -> playlist_watch.py done
+    -> one Codex task handles the full batch
+        -> Codex reads skills/watch/SKILL.md once
+        -> yt-dlp subtitles + video per item
+        -> ffmpeg scene-change frames per item
+        -> Markdown note in Obsidian per item
+        -> playlist_watch.py done per item
 ```
 
 The queue protects against duplicates, stale claims, and immediate retry loops.
@@ -102,7 +103,7 @@ python3 playlist_watch.py agent-prompt
 Copy the output into a recurring Codex automation. Recommended settings:
 
 - schedule: every 12 hours;
-- model: `gpt-5.6-terra`;
+- model: `gpt-5.6-luna` or `gpt-5.6-terra`;
 - reasoning effort: `medium`;
 - notifications: failed runs only;
 - execution environment: local.
@@ -110,6 +111,37 @@ Copy the output into a recurring Codex automation. Recommended settings:
 The automation starts the agent on every scheduled run. Empty runs finish after
 the queue returns `[]`. If zero-token idle polling is required, use an operating
 system scheduler for detection and invoke Codex only after a new ID is found.
+
+## Weekly usage planning
+
+Use the least capable model that maintains the quality you need. For this
+repeatable workflow, `gpt-5.6-luna` with medium reasoning is a good default;
+`gpt-5.6-terra` with medium reasoning is a good choice when the summaries need
+more reasoning. Do not use Fast mode for scheduled processing.
+
+The following estimates come from local, real runs of this workflow. They refer
+to the **displayed rolling seven-day Codex usage limit included with a $20
+ChatGPT Plus subscription**, not to a monthly token pool. The app rounds that
+display, so treat them as planning ranges rather than precise billing
+measurements.
+
+| Model / reasoning | Measured long-video run | Planning estimate: 10 videos of ~20 min in one batch | Planning estimate: 10 separate agent tasks |
+| --- | ---: | ---: | ---: |
+| GPT-5.6 Luna / Medium | 2:27:45 video: about 1 percentage point or less | ~0.4–1.0% | ~1.6–4.0% |
+| GPT-5.6 Terra / Medium | 2:14:10 video: about 1 percentage point | ~0.5–1.2% | ~2.0–4.8% |
+
+These estimates include subtitle analysis, scene frames, note creation, thematic
+placement, and index rebuilding. A task has a fixed startup cost (system
+context, skill instructions, environment checks, and note finalization), so a
+single task that processes several newly found videos is usually more efficient
+than one task per video. The separate-task column deliberately uses a
+**four-times batch-cost planning assumption**; it is a conservative working
+hypothesis, not a directly measured model-specific multiplier. The supplied
+automation intentionally claims all new playlist entries and processes them as
+one batch.
+
+To obtain a more accurate number for your account, record `/usage` before and
+after several comparable runs. Avoid other Codex work during the measurement.
 
 ## Queue commands
 
