@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -87,9 +89,24 @@ def save_state(path: Path, state: dict[str, Any]) -> None:
     temp.replace(path)
 
 
+def yt_dlp_command() -> list[str]:
+    executable = shutil.which("yt-dlp")
+    if executable:
+        return [executable]
+    user_executable = Path.home() / ".local" / "bin" / "yt-dlp"
+    if user_executable.is_file():
+        return [str(user_executable)]
+    if importlib.util.find_spec("yt_dlp") is not None:
+        return [sys.executable, "-m", "yt_dlp"]
+    raise FileNotFoundError(
+        "yt-dlp is unavailable. Install it with "
+        "'python3 -m pip install --user yt-dlp' or Homebrew."
+    )
+
+
 def fetch_playlist(playlist_url: str) -> list[dict[str, Any]]:
     result = subprocess.run(
-        ["yt-dlp", "--flat-playlist", "--dump-single-json", playlist_url],
+        [*yt_dlp_command(), "--flat-playlist", "--dump-single-json", playlist_url],
         check=True,
         capture_output=True,
         text=True,

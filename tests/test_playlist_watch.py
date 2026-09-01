@@ -1,9 +1,12 @@
 import importlib.util
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 
 MODULE_PATH = Path(__file__).parents[1] / "playlist_watch.py"
@@ -92,6 +95,59 @@ class PlaylistWatchTests(unittest.TestCase):
             self.assertFalse(path.with_suffix(".json.tmp").exists())
 
 
+class YtDlpCommandTests(unittest.TestCase):
+    @patch.object(playlist_watch.Path, "is_file", return_value=False)
+    @patch.object(playlist_watch.shutil, "which", return_value="/custom/bin/yt-dlp")
+    def test_prefers_executable_on_path(self, _which, _is_file):
+        self.assertEqual(playlist_watch.yt_dlp_command(), ["/custom/bin/yt-dlp"])
+
+    @patch.object(playlist_watch.Path, "is_file", return_value=True)
+    @patch.object(playlist_watch.shutil, "which", return_value=None)
+    def test_uses_user_local_executable_without_path(self, _which, _is_file):
+        self.assertEqual(
+            playlist_watch.yt_dlp_command(),
+            [str(playlist_watch.Path.home() / ".local" / "bin" / "yt-dlp")],
+        )
+
+    @patch.object(playlist_watch.importlib.util, "find_spec")
+    @patch.object(playlist_watch.Path, "is_file", return_value=False)
+    @patch.object(playlist_watch.shutil, "which", return_value=None)
+    def test_falls_back_to_python_module(self, _which, _is_file, find_spec):
+        find_spec.return_value = importlib.util.find_spec("json")
+        self.assertEqual(
+            playlist_watch.yt_dlp_command(),
+            [sys.executable, "-m", "yt_dlp"],
+        )
+
+    @patch.object(playlist_watch.importlib.util, "find_spec", return_value=None)
+    @patch.object(playlist_watch.Path, "is_file", return_value=False)
+    @patch.object(playlist_watch.shutil, "which", return_value=None)
+    def test_reports_missing_dependency(self, _which, _is_file, _find_spec):
+        with self.assertRaisesRegex(FileNotFoundError, "yt-dlp is unavailable"):
+            playlist_watch.yt_dlp_command()
+
+    @patch.object(playlist_watch.subprocess, "run")
+    @patch.object(
+        playlist_watch,
+        "yt_dlp_command",
+        return_value=["/usr/bin/python3", "-m", "yt_dlp"],
+    )
+    def test_fetch_playlist_uses_resolved_command(self, _command, run):
+        run.return_value = subprocess.CompletedProcess(
+            args=[],
+            returncode=0,
+            stdout='{"entries": [{"id": "abc", "title": "Example"}]}',
+            stderr="",
+        )
+
+        entries = playlist_watch.fetch_playlist("https://example.test/playlist")
+
+        self.assertEqual(entries[0]["id"], "abc")
+        self.assertEqual(
+            run.call_args.args[0][:3],
+            ["/usr/bin/python3", "-m", "yt_dlp"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
-
